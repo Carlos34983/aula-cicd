@@ -1,64 +1,61 @@
-name: CI/CD Pipeline
+  name: CI/CD Pipeline
 
-# Quando o pipeline será disparado
-on:
-  push:
-     branches: [ main ]
-  pull_request:
-     branches: [ main ]
+  # Quando o pipeline será disparado
+  on:
+    push:
+      branches: [ main ]
+    pull_request:
+      branches: [ main ]
 
-# Permissões necessárias para publicar no github pages
-permissions:
-  contents:  read
-  pages: write
-  id-token: write
+  # Permissões necessárias para publicar no github pages
+  permissions:
+    contents:  read
+    pages: write
+    id-token: write
 
-jobs:
-  # JOB 1 - CI Integração continua
-  ci:
-    name: CI - Testes e Validação
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout do codigo
-        uses: actions/checkout@v4
-
-      - name: Configurar node.js
-        uses: actions/setup=node@v4
-        with:
-          node-versions: '20'
-
-      - name: instalar HTMLhint (LinterdeHTML)
-        run: npm install -g htmlhint
-
-      - name: Validar sintaxe do htmlhint
-        run: htmlhint index.html
-
-    # JOB 2 - CD: Entrega Continua (Deploy)
-    cd:
-      name: CD - Deploy no github pages
-      needs: ci
-      if: github.ref == 'refs/heads/main'
+  jobs:
+    # JOB 1 - CI Integração continua
+    ci:
+      name: CI - Testes e Validação
       runs-on: ubuntu-latest
-
-      environment:
-        name: github-pages
-        url: ${{ steps.deployment.output.page_url }}    
-
       steps:
         - name: Checkout do codigo
           uses: actions/checkout@v4
 
-        - name: Configurar Github pages
-          uses: actions/configure-pages@v4
-
-        - name: Empacotar artefato
-          uses: actions/upload-pages-artifact@v3
+        - name: Configurar node.js
+          uses: actions/setup=node@v4
           with:
-            path: '.'
-        - name: Publicar no Github pages
-          id: deployment
-          uses: actions/deploy-pages@v4          
+            node-versions: '20'
 
+        - name: instalar HTMLhint (LinterdeHTML)
+          run: npm install -g htmlhint
 
+        - name: Validar sintaxe do htmlhint
+          run: htmlhint index.html
 
-          
+      # JOB 2 - CD: Entrega Continua (Deploy)
+      cd:
+        name: CD - Deploy no github pages
+        needs: ci
+        if: github.ref == 'refs/heads/main'
+        runs-on: ubuntu-latest
+
+        environment:
+          name: github-pages
+          url: ${{ steps.deployment.output.page_url }}    
+
+        steps:
+          - name: Checkout do codigo
+            uses: actions/checkout@v4
+
+          - name: Configurar Github pages
+            uses: actions/configure-pages@v4
+
+          - name: Empacotar artefato
+            uses: actions/upload-pages-artifact@v3
+            with:
+              path: '.'
+          - name: Publicar no Github pages
+            id: deployment
+            uses: actions/deploy-pages@v4          
+            
